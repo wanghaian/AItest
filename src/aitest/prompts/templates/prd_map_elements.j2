@@ -1,0 +1,44 @@
+请将以下测试场景的操作步骤映射到页面上的实际 DOM 元素。
+
+## 测试场景
+{{ scenario_json }}
+
+## 各页面的可用元素
+{% for page_url, snapshot_str in page_snapshots.items() %}
+### 页面: {{ page_url }}
+{{ snapshot_str }}
+
+{% endfor %}
+
+## 输出格式
+严格输出 JSON，不要有其他文字：
+```json
+{
+  "resolved_steps": [
+    {
+      "page_url": "完整页面URL",
+      "action": "操作描述",
+      "expected": "预期结果",
+      "target_selector": "首选CSS选择器",
+      "fallback_selectors": ["备选选择器1", "备选选择器2"],
+      "input_value": "需要输入的测试数据（如果是输入操作）"
+    }
+  ]
+}
+```
+
+选择器优先级规则:
+1. data-testid 属性（最稳定）
+2. aria-label + role
+3. id 属性
+4. name 属性
+5. placeholder 文本
+6. 可见文本内容（text=）
+7. CSS 类名（最不稳定）
+
+要求:
+- 每个步骤至少提供 1 个目标选择器
+- 尽量提供 1-2 个备选选择器
+- 如果某个页面上找不到匹配元素，target_selector 留空并在 action 中注明
+- input_value 应使用合理的测试数据（如: 搜索词、用户名、邮箱等）
+- page_url 使用完整 URL（包含协议和域名）

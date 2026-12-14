@@ -1,0 +1,52 @@
+你是一个 API 测试专家。请分析以下 API 端点，生成完整的测试计划。
+
+## 端点信息
+- **路径**: {{ endpoint_method }} {{ endpoint_path }}
+- **摘要**: {{ endpoint_summary }}
+- **描述**: {{ endpoint_description }}
+- **认证**: {{ auth_type }}
+
+## 参数
+{{ parameters_text if parameters_text else "无参数" }}
+
+## 请求体
+{{ request_body_text if request_body_text else "无请求体" }}
+
+## 响应定义
+{{ responses_text if responses_text else "未定义" }}
+
+## 要求
+请为这个端点生成测试用例计划，覆盖以下类别：
+1. **happy_path**: 正常请求成功场景（至少 1 个）
+2. **error**: 错误处理场景（缺失必填参数、无效值等）
+3. **boundary**: 边界条件（空值、极长字符串、特殊字符等）
+4. **auth**: 认证相关（如适用：无 token、过期 token 等）
+5. **validation**: 参数校验（类型错误、格式错误等）
+
+## 输出格式
+严格输出 JSON，不要有其他文字。格式如下：
+```json
+{
+  "test_cases": [
+    {
+      "name": "test_函数名_场景描述",
+      "description": "测试意图描述",
+      "category": "happy_path|error|boundary|auth|validation",
+      "method": "GET|POST|PUT|DELETE",
+      "path": "/实际路径（含路径参数示例值）",
+      "headers": {},
+      "query_params": {},
+      "request_body": null,
+      "expected_status": 200,
+      "expected_response_fields": ["字段名"],
+      "assertions": ["断言描述"]
+    }
+  ]
+}
+```
+
+注意：
+- 测试函数名用英文 snake_case
+- 路径参数用合理的示例值替换
+- 每个测试用例要有明确的断言描述
+- 生成 3-6 个测试用例，覆盖不同类别

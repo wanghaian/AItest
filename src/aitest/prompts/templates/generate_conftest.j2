@@ -1,0 +1,20 @@
+你是一个 Python 测试代码生成专家。请生成 conftest.py 文件，包含测试所需的共享 fixtures。
+
+## API 信息
+- **Base URL**: {{ base_url }}
+- **认证类型**: {{ auth_type }}
+- **认证详情**: {{ auth_details }}
+
+## 端点概览
+{{ endpoints_summary }}
+
+## 要求
+1. 使用 **同步 httpx.Client**
+2. 提供以下 fixtures：
+   - `base_url`: 返回 API base URL（支持通过环境变量或 pytest 命令行覆盖）
+   - `client`: httpx.Client 实例，session 级别
+   - `auth_headers`: 认证 headers（根据认证类型生成）
+3. 如果需要环境变量，添加 `pytest.ini` 的 `env` 配置说明
+
+## 输出格式
+只输出纯 Python 代码，不要有 markdown 标记或其他说明文字。代码应该可以直接保存为 conftest.py 运行。

@@ -1,0 +1,50 @@
+请分析以下产品需求文档，提取端到端测试场景。
+
+## 产品需求文档
+{{ prd_text }}
+
+## 目标网站
+Base URL: {{ base_url }}
+
+## 要求
+1. 提取功能模块、用户故事和验收标准
+2. 为每个关键用户流程设计测试场景（跨页面的端到端流程）
+3. 每个测试步骤需标注：页面路径提示、操作描述、预期结果
+4. 页面路径是相对于 base_url 的推测路径（如 /login, /search, /cart）
+5. 优先级: high=核心流程, medium=重要功能, low=边缘场景
+
+## 输出格式
+严格输出 JSON，不要有其他文字：
+```json
+{
+  "features": [
+    {
+      "name": "功能名称",
+      "description": "功能描述",
+      "user_stories": ["用户故事1"],
+      "acceptance_criteria": ["验收标准1"]
+    }
+  ],
+  "test_scenarios": [
+    {
+      "name": "test_user_search_product",
+      "description": "用户搜索商品并查看结果",
+      "priority": "high",
+      "preconditions": ["用户已登录"],
+      "steps": [
+        {"page_hint": "/", "action": "在首页搜索框输入'手机'", "expected": "显示搜索结果列表"},
+        {"page_hint": "/search", "action": "点击第一个商品", "expected": "跳转到商品详情页"},
+        {"page_hint": "/product", "action": "查看商品价格和描述", "expected": "显示完整的商品信息"}
+      ]
+    }
+  ],
+  "discovered_pages": ["/", "/login", "/search", "/product", "/cart"]
+}
+```
+
+注意:
+- 场景名用英文 snake_case，以 test_ 开头
+- 生成 3-10 个测试场景，覆盖核心流程和异常路径
+- 每个场景 2-6 个步骤
+- 推断合理的页面路径（基于常见 Web 应用结构）
+- 至少包含一个 high 优先级场景

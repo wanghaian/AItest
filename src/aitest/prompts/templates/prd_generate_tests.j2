@@ -1,0 +1,55 @@
+请根据以下多页面用户流程测试场景，生成完整可运行的 Playwright 测试代码。
+
+## 测试场景（已映射到真实 DOM 元素）
+{{ resolved_scenario_json }}
+
+## 各页面元素信息
+{% for page_url, elements_str in page_elements.items() %}
+### {{ page_url }}
+{{ elements_str }}
+
+{% endfor %}
+
+## 代码要求
+1. 使用 Playwright **同步** API（from playwright.sync_api import Page, expect）
+2. 使用 conftest.py 中的 fixtures: `page`, `base_url`
+3. 每个场景生成一个测试函数
+4. 函数内按步骤顺序执行多页面操作
+5. 页面跳转后调用 `page.wait_for_load_state("networkidle")`
+6. 使用选择器回退机制：优先用 target_selector，失败则尝试 fallback_selectors
+7. 每个步骤后都要有断言验证预期结果
+8. 对可能超时的操作设置合理超时（timeout=10000）
+
+## 代码模式示例
+```python
+import re
+from playwright.sync_api import Page, expect
+
+
+def test_user_search_flow(page: Page, base_url: str):
+    """用户搜索商品并查看结果"""
+    # 步骤 1: 首页搜索
+    page.goto(base_url)
+    page.wait_for_load_state("networkidle")
+
+    # 尝试多种选择器定位搜索框
+    search_input = None
+    for selector in ['[data-testid="search"]', '#search', 'input[name="q"]']:
+        loc = page.locator(selector)
+        if loc.count() > 0:
+            search_input = loc.first
+            break
+    assert search_input is not None, "找不到搜索输入框"
+    search_input.fill("手机")
+    page.locator('button:has-text("搜索")').click()
+
+    # 步骤 2: 搜索结果页
+    page.wait_for_load_state("networkidle")
+    results = page.locator(".search-result, .product-item, [data-testid='result']")
+    expect(results.first).to_be_visible(timeout=10000)
+```
+
+注意:
+- 不要导入 pytest（测试函数通过 pytest 发现，无需 import）
+- 使用 expect() 做断言，而非 assert（Playwright 推荐方式）
+- 生成的代码必须是纯 Python，不含 markdown 标记

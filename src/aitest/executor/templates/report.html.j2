@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 960px; margin: 0 auto; padding: 24px; }
+
+        /* 头部 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 32px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        .header h1 { font-size: 24px; margin-bottom: 8px; }
+        .header .meta { font-size: 14px; opacity: 0.85; }
+
+        /* 统计卡片 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-card .value { font-size: 32px; font-weight: 700; }
+        .stat-card .label { font-size: 13px; color: #888; margin-top: 4px; }
+        .stat-card.passed .value { color: #27ae60; }
+        .stat-card.failed .value { color: #e74c3c; }
+        .stat-card.error .value  { color: #e67e22; }
+        .stat-card.skipped .value { color: #95a5a6; }
+        .stat-card.rate .value { color: #2980b9; }
+
+        /* 进度条 */
+        .progress-bar {
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .progress-bar .fill-passed { background: #27ae60; height: 100%; float: left; }
+        .progress-bar .fill-failed { background: #e74c3c; height: 100%; float: left; }
+        .progress-bar .fill-error  { background: #e67e22; height: 100%; float: left; }
+        .progress-bar .fill-skipped { background: #95a5a6; height: 100%; float: left; }
+
+        /* 测试用例列表 */
+        .section { margin-bottom: 24px; }
+        .section h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+        }
+        .case-list { list-style: none; }
+        .case-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .case-item .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .badge.passed  { background: #d4efdf; color: #1e8449; }
+        .badge.failed  { background: #fadbd8; color: #c0392b; }
+        .badge.error   { background: #fdebd0; color: #d35400; }
+        .badge.skipped { background: #eaecee; color: #7f8c8d; }
+        .case-item .nodeid { font-family: monospace; font-size: 13px; word-break: break-all; }
+        .case-item .duration { color: #aaa; font-size: 12px; margin-left: auto; white-space: nowrap; }
+        .case-item .message {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            background: #fdf2f2;
+            border-left: 3px solid #e74c3c;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* 底部 */
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            padding: 16px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>{{ title }}</h1>
+        <div class="meta">{{ generated_at }} | Duration: {{ "%.2f"|format(result.duration) }}s</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="value">{{ result.total }}</div>
+            <div class="label">Total</div>
+        </div>
+        <div class="stat-card passed">
+            <div class="value">{{ result.passed }}</div>
+            <div class="label">Passed</div>
+        </div>
+        <div class="stat-card failed">
+            <div class="value">{{ result.failed }}</div>
+            <div class="label">Failed</div>
+        </div>
+        <div class="stat-card error">
+            <div class="value">{{ result.error }}</div>
+            <div class="label">Error</div>
+        </div>
+        <div class="stat-card rate">
+            <div class="value">{{ pass_rate }}%</div>
+            <div class="label">Pass Rate</div>
+        </div>
+    </div>
+
+    {% if result.total > 0 %}
+    <div class="progress-bar">
+        <div class="fill-passed" style="width: {{ (result.passed / result.total * 100)|round(1) }}%"></div>
+        <div class="fill-failed" style="width: {{ (result.failed / result.total * 100)|round(1) }}%"></div>
+        <div class="fill-error" style="width: {{ (result.error / result.total * 100)|round(1) }}%"></div>
+        <div class="fill-skipped" style="width: {{ (result.skipped / result.total * 100)|round(1) }}%"></div>
+    </div>
+    {% endif %}
+
+    {% if failed_cases %}
+    <div class="section">
+        <h2>Failed ({{ failed_cases|length }})</h2>
+        <ul class="case-list">
+        {% for t in failed_cases %}
+            <li class="case-item" style="flex-wrap: wrap;">
+                <span class="badge failed">FAIL</span>
+                <span class="nodeid">{{ t.nodeid }}</span>
+                <span class="duration">{{ "%.3f"|format(t.duration) }}s</span>
+                {% if t.message %}
+                <div class="message">{{ t.message }}</div>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if error_cases %}
+    <div class="section">
+        <h2>Error ({{ error_cases|length }})</h2>
+        <ul class="case-list">
+        {% for t in error_cases %}
+            <li class="case-item" style="flex-wrap: wrap;">
+                <span class="badge error">ERR</span>
+                <span class="nodeid">{{ t.nodeid }}</span>
+                <span class="duration">{{ "%.3f"|format(t.duration) }}s</span>
+                {% if t.message %}
+                <div class="message">{{ t.message }}</div>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if passed_cases %}
+    <div class="section">
+        <h2>Passed ({{ passed_cases|length }})</h2>
+        <ul class="case-list">
+        {% for t in passed_cases %}
+            <li class="case-item">
+                <span class="badge passed">PASS</span>
+                <span class="nodeid">{{ t.nodeid }}</span>
+                <span class="duration">{{ "%.3f"|format(t.duration) }}s</span>
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if skipped_cases %}
+    <div class="section">
+        <h2>Skipped ({{ skipped_cases|length }})</h2>
+        <ul class="case-list">
+        {% for t in skipped_cases %}
+            <li class="case-item">
+                <span class="badge skipped">SKIP</span>
+                <span class="nodeid">{{ t.nodeid }}</span>
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Generated by AItest | AI Full-Chain Testing Platform
+    </div>
+</div>
+</body>
+</html>

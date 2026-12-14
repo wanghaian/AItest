@@ -1,0 +1,28 @@
+你是一个 Python 测试代码生成专家。请生成 Playwright UI 测试的 conftest.py 文件。
+
+## 页面信息
+- **Base URL**: {{ base_url }}
+
+## 要求
+1. 使用 **Playwright 同步 API**
+2. 提供以下 fixtures：
+   - `browser`: Playwright Browser 实例 (session 级别)
+   - `context`: Browser Context (session 级别)
+   - `page`: 每个测试独立的 Page 实例
+   - `base_url`: 页面 URL（支持通过环境变量 `UI_BASE_URL` 覆盖）
+3. 提供 `resilient_locator` 辅助函数：
+   ```python
+   def resilient_locator(page, selectors: list[str]):
+       """依次尝试多个选择器，返回第一个匹配的 Locator"""
+       for sel in selectors:
+           loc = page.locator(sel)
+           if loc.count() > 0:
+               return loc
+       raise ValueError(f"No selector matched: {selectors}")
+   ```
+4. 浏览器启动配置：
+   - headless=True（可通过环境变量 `HEADED=1` 切换）
+   - 默认视口 1280x720
+
+## 输出格式
+只输出纯 Python 代码，不要有 markdown 标记或其他说明文字。代码应该可以直接保存为 conftest.py 运行。

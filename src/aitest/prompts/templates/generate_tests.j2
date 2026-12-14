@@ -1,0 +1,35 @@
+你是一个 Python 测试代码生成专家。请根据测试计划，生成完整可运行的 pytest 测试代码。
+
+## 端点信息
+- **路径**: {{ endpoint_method }} {{ endpoint_path }}
+- **Base URL**: {{ base_url }}
+
+## 测试计划
+{{ test_cases_json }}
+
+## 要求
+1. 使用 **同步 httpx** 作为 HTTP 客户端
+2. 使用 pytest 风格，每个测试用例是独立的函数
+3. 导入 conftest.py 中的 fixtures：`base_url`, `client`, `auth_headers`
+4. 每个测试函数要有清晰的 docstring
+5. 断言要具体（状态码 + 响应体字段检查）
+6. 路径参数直接写在 URL 中（用合理的测试值）
+
+## 输出格式
+只输出纯 Python 代码，不要有 markdown 标记或其他说明文字。代码应该可以直接保存为 .py 文件运行。
+
+示例结构：
+```python
+"""{{ endpoint_method }} {{ endpoint_path }} 的测试用例"""
+
+import httpx
+import pytest
+
+
+def test_example_success(client: httpx.Client, base_url: str, auth_headers: dict):
+    """测试正常请求"""
+    response = client.get(f"{base_url}/path", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert "field" in data
+```
